@@ -8,6 +8,13 @@ import {
   JoinColumn,
 } from "typeorm";
 import { Race } from "./Race";
+import {
+  RaceSettings,
+  RacePenalties,
+  RaceResult,
+  StintAnalysis,
+  StintsByPilots,
+} from "wroomz-types";
 
 @Entity()
 export class RaceDetails {
@@ -22,25 +29,25 @@ export class RaceDetails {
   teamsAndPilots!: Record<string, any>;
 
   @Column("jsonb", { nullable: true })
-  settings!: Record<string, any>;
+  settings!: RaceSettings;
 
   @Column("jsonb", { nullable: true })
-  penalties!: Record<string, any>;
+  penalties!: RacePenalties;
 
   @Column("jsonb", { nullable: true })
-  results!: Record<string, any>[];
+  results!: RaceResult[];
 
   @Column("jsonb", { nullable: true })
   lapsNotDelimiters!: Record<string, any>;
 
   @Column("jsonb", { nullable: true })
-  stintByPilots!: Record<string, any>;
+  stintByPilots!: StintsByPilots;
 
   @Column("jsonb", { nullable: true })
   rawData!: Record<string, any>;
 
   @Column("jsonb", { nullable: true })
-  calculatedData!: Record<string, any>;
+  calculatedData!: Record<string, StintAnalysis[]>;
 
   @CreateDateColumn()
   createdAt!: Date;

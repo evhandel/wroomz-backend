@@ -1,4 +1,11 @@
 import { IsArray, IsObject, IsOptional } from "class-validator";
+import {
+  RaceSettings,
+  RacePenalties,
+  RaceResult,
+  StintAnalysis,
+  StintsByPilots,
+} from "wroomz-types";
 
 export class RaceDetailsDto {
   @IsObject()
@@ -7,15 +14,15 @@ export class RaceDetailsDto {
 
   @IsObject()
   @IsOptional()
-  settings?: Record<string, any>;
+  settings?: RaceSettings;
 
   @IsObject()
   @IsOptional()
-  penalties?: Record<string, any>;
+  penalties?: RacePenalties;
 
   @IsArray()
   @IsOptional()
-  results?: Record<string, unknown>[];
+  results?: RaceResult[];
 
   @IsObject()
   @IsOptional()
@@ -23,7 +30,7 @@ export class RaceDetailsDto {
 
   @IsObject()
   @IsOptional()
-  stintByPilots?: Record<string, any>;
+  stintByPilots?: StintsByPilots;
 
   @IsObject()
   @IsOptional()
@@ -31,5 +38,5 @@ export class RaceDetailsDto {
 
   @IsObject()
   @IsOptional()
-  calculatedData?: Record<string, any>;
+  calculatedData?: Record<string, StintAnalysis[]>;
 }

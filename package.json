@@ -1,5 +1,5 @@
 {
-  "name": "@wroomz/types",
+  "name": "wroomz-backend",
   "version": "1.0.0",
   "description": "Shared types for Wroomz application",
   "main": "dist/index.js",
@@ -46,6 +46,7 @@
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.14.1",
     "reflect-metadata": "^0.2.2",
-    "typeorm": "^0.3.22"
+    "typeorm": "^0.3.22",
+    "wroomz-types": "file:../wroomz-types"
   }
 }

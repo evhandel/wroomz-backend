@@ -1,42 +1,51 @@
 import "reflect-metadata";
+import dotenv from "dotenv";
+dotenv.config();
 import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
+import helmet from "helmet";
 import { AppDataSource } from "./config/database";
-import userRoutes from "./routes/userRoutes";
 import authRoutes from "./routes/authRoutes";
 import publicRaceRoutes from "./routes/publicRaceRoutes";
-import publicRaceDetailsRoutes from "./routes/publicRaceDetailsRoutes";
 import privateRaceRoutes from "./routes/privateRaceRoutes";
-import privateRaceDetailsRoutes from "./routes/privateRaceDetailsRoutes";
 import { authMiddleware } from "./middleware/authMiddleware";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ limit: "50mb", extended: true }));
+// Large body limit only for race routes (large JSONB payloads)
+app.use(
+  "/api/races",
+  express.json({ limit: "50mb" }),
+  express.urlencoded({ limit: "50mb", extended: true }),
+);
 
-app.use(cors());
+// Default body limit for all other routes
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Error handling middleware
-app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
-  console.error(err.stack);
-  res.status(500).json({
-    error: "Internal Server Error",
-    message: process.env.NODE_ENV === "development" ? err.message : undefined,
-  });
+app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:3000" }));
+app.use(helmet());
+
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
 });
 
-// Публичные маршруты
+// Public routes
 app.use("/api/auth", authRoutes);
-app.use("/api/users", userRoutes);
 app.use("/api/public/races", publicRaceRoutes);
-app.use("/api/public/race-details", publicRaceDetailsRoutes);
 
-// Защищенные маршруты (требуют авторизации)
+// Protected routes (require authentication)
 app.use("/api/races", authMiddleware, privateRaceRoutes);
-app.use("/api/race-details", authMiddleware, privateRaceDetailsRoutes);
+
+// Error handling middleware
+app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {
+  console.error(err.stack);
+  res.status(500).json({
+    message: "Internal server error",
+    details: process.env.NODE_ENV === "development" ? err.message : undefined,
+  });
+});
 
 // Initialize database connection
 AppDataSource.initialize()

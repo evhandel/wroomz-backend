@@ -1,11 +1,13 @@
 import { Request, Response, NextFunction } from "express";
 import { AuthService } from "../services/AuthService";
+import { JwtUserPayload } from "../types/auth";
 
-// Расширяем интерфейс Request для добавления поля user
+// Extend the Request interface to include the user field
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
     interface Request {
-      user?: any;
+      user?: JwtUserPayload;
     }
   }
 }
@@ -13,44 +15,44 @@ declare global {
 export const authMiddleware = (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
-    // Получаем токен из заголовка Authorization
+    // Get the token from the Authorization header
     const authHeader = req.headers.authorization;
 
     if (!authHeader) {
-      res.status(401).json({ message: "Не предоставлен токен авторизации" });
+      res.status(401).json({ message: "Authorization token not provided" });
       return;
     }
 
-    // Проверяем формат токена: "Bearer [JWT]"
+    // Validate token format: "Bearer [JWT]"
     const parts = authHeader.split(" ");
     if (parts.length !== 2 || parts[0] !== "Bearer") {
-      res.status(401).json({ message: "Неверный формат токена" });
+      res.status(401).json({ message: "Invalid token format" });
       return;
     }
 
     const token = parts[1];
 
-    // Верифицируем токен
+    // Verify the token
     const decoded = AuthService.verifyToken(token);
 
-    // Добавляем данные пользователя в объект запроса
+    // Attach user data to the request object
     req.user = decoded;
 
     next();
   } catch (error: any) {
-    res.status(401).json({ message: error.message || "Невалидный токен" });
+    res.status(401).json({ message: error.message || "Invalid token" });
     return;
   }
 };
 
-// Опциональная авторизация - не блокирует запрос, но добавляет user если токен валидный
+// Optional auth — does not block the request, but attaches user if the token is valid
 export const optionalAuthMiddleware = (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const authHeader = req.headers.authorization;
@@ -68,7 +70,7 @@ export const optionalAuthMiddleware = (
     const decoded = AuthService.verifyToken(token);
     req.user = decoded;
   } catch {
-    // Игнорируем ошибки - просто не устанавливаем user
+    // Ignore errors — simply don't set user
   }
 
   next();

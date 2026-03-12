@@ -50,7 +50,7 @@ export class InitialSchemaWithRenamings1714800000000
           },
         ],
       }),
-      true
+      true,
     );
 
     // 2. Create Race table
@@ -86,7 +86,7 @@ export class InitialSchemaWithRenamings1714800000000
           },
         ],
       }),
-      true
+      true,
     );
 
     // 3. Create RaceDetails table with the correct column name 'penalties' (not manualPenalties)
@@ -158,7 +158,7 @@ export class InitialSchemaWithRenamings1714800000000
           },
         ],
       }),
-      true
+      true,
     );
 
     // 4. Add foreign key from RaceDetails to Race
@@ -169,7 +169,7 @@ export class InitialSchemaWithRenamings1714800000000
         referencedColumnNames: ["id"],
         referencedTableName: "race",
         onDelete: "CASCADE",
-      })
+      }),
     );
   }
 

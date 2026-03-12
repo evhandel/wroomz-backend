@@ -55,6 +55,7 @@ tmp/
 # Backup files
 *.bak
 *.backup
+backup*.sql
 
 # System files
 Thumbs.db
@@ -98,4 +99,9 @@ ormconfig.env
 *.migrationbackup
 
 # Payload examples and other test data files
-payload.example.txt 
+payload.example.txt
+
+.claude/
+
+# Personal notes
+notes.md

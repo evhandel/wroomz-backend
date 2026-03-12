@@ -1,17 +1,28 @@
 import { Router } from "express";
-import type { Request, Response } from "express";
 import { AuthController } from "../controllers/AuthController";
+import { validationMiddleware } from "../middleware/validationMiddleware";
+import { RegisterDto, LoginDto } from "../dtos/AuthDto";
+import {
+  loginRateLimiter,
+  registerRateLimiter,
+} from "../middleware/rateLimitMiddleware";
 
 const router = Router();
 
-// Регистрация нового пользователя
-router.post("/register", async (req: Request, res: Response) => {
-  await AuthController.register(req, res);
-});
+// Register new user
+router.post(
+  "/register",
+  registerRateLimiter,
+  validationMiddleware(RegisterDto),
+  AuthController.register,
+);
 
-// Вход пользователя
-router.post("/login", async (req: Request, res: Response) => {
-  await AuthController.login(req, res);
-});
+// User login
+router.post(
+  "/login",
+  loginRateLimiter,
+  validationMiddleware(LoginDto),
+  AuthController.login,
+);
 
 export default router;

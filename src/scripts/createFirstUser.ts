@@ -31,7 +31,7 @@ async function createUser() {
     const userCount = await userRepository.count();
     if (userCount > 0) {
       console.log(
-        `В системе уже есть ${userCount} пользователь(-ей). Вы уверены, что хотите создать еще одного?`
+        `В системе уже есть ${userCount} пользователь(-ей). Вы уверены, что хотите создать еще одного?`,
       );
       const confirmation = await question("Введите 'да' для подтверждения: ");
       if (confirmation.toLowerCase() !== "да") {
@@ -43,7 +43,7 @@ async function createUser() {
 
     // Запрашиваем данные пользователя
     console.log(
-      "\nСоздание нового пользователя. Пожалуйста, заполните следующие поля:"
+      "\nСоздание нового пользователя. Пожалуйста, заполните следующие поля:",
     );
 
     const firstName = await question("Имя: ");

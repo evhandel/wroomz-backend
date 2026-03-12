@@ -1,21 +1,16 @@
 import { Router } from "express";
-import type { Request, Response } from "express";
 import { RaceController } from "../controllers/RaceController";
 import { optionalAuthMiddleware } from "../middleware/authMiddleware";
 
 const router = Router();
 
-// Опциональная авторизация для всех роутов - если авторизован, показываем все гонки
+// Optional auth for all routes — authenticated users see all races
 router.use(optionalAuthMiddleware);
 
 // Get all races
-router.get("/", async (req: Request, res: Response) => {
-  await RaceController.getAllRaces(req, res);
-});
+router.get("/", RaceController.getAllRaces);
 
 // Get race by id
-router.get("/:id", async (req: Request, res: Response) => {
-  await RaceController.getRaceById(req, res);
-});
+router.get("/:id", RaceController.getRaceById);
 
 export default router;

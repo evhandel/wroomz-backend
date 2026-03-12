@@ -1,32 +1,120 @@
-import { IsString, IsBoolean, IsOptional, ValidateNested } from 'class-validator'
-import { Type } from 'class-transformer'
-import { RaceDetailsDto } from './RaceDetailsDto'
+import {
+  IsString,
+  IsBoolean,
+  IsOptional,
+  IsNotEmpty,
+  IsObject,
+  IsArray,
+} from "class-validator";
+import { Expose } from "class-transformer";
+import {
+  RaceSettings,
+  RacePenalties,
+  RaceResult,
+  StintAnalysis,
+  StintsByPilots,
+} from "@evhandel/wroomz-types";
 
 export class CreateRaceDto {
-    @IsString()
-    name!: string
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  name!: string;
 
-    @IsBoolean()
-    @IsOptional()
-    isPublished?: boolean
+  @Expose()
+  @IsBoolean()
+  @IsOptional()
+  isPublished?: boolean;
 
-    @ValidateNested()
-    @IsOptional()
-    @Type(() => RaceDetailsDto)
-    details?: RaceDetailsDto
+  @Expose()
+  @IsArray()
+  @IsOptional()
+  teamsAndPilots?: any[];
+
+  @Expose()
+  @IsObject()
+  @IsOptional()
+  settings?: RaceSettings;
+
+  @Expose()
+  @IsObject()
+  @IsOptional()
+  penalties?: RacePenalties;
+
+  @Expose()
+  @IsArray()
+  @IsOptional()
+  results?: RaceResult[];
+
+  @Expose()
+  @IsObject()
+  @IsOptional()
+  lapsNotDelimiters?: Record<string, any>;
+
+  @Expose()
+  @IsObject()
+  @IsOptional()
+  stintByPilots?: StintsByPilots;
+
+  @Expose()
+  @IsObject()
+  @IsOptional()
+  rawData?: Record<string, any>;
+
+  @Expose()
+  @IsObject()
+  @IsOptional()
+  calculatedData?: Record<string, StintAnalysis[]>;
 }
 
 export class UpdateRaceDto {
-    @IsString()
-    @IsOptional()
-    name?: string
+  @Expose()
+  @IsString()
+  @IsOptional()
+  name?: string;
 
-    @IsBoolean()
-    @IsOptional()
-    isPublished?: boolean
+  @Expose()
+  @IsBoolean()
+  @IsOptional()
+  isPublished?: boolean;
 
-    @ValidateNested()
-    @IsOptional()
-    @Type(() => RaceDetailsDto)
-    details?: RaceDetailsDto
-} 
+  @Expose()
+  @IsArray()
+  @IsOptional()
+  teamsAndPilots?: any[];
+
+  @Expose()
+  @IsObject()
+  @IsOptional()
+  settings?: RaceSettings;
+
+  @Expose()
+  @IsObject()
+  @IsOptional()
+  penalties?: RacePenalties;
+
+  @Expose()
+  @IsArray()
+  @IsOptional()
+  results?: RaceResult[];
+
+  @Expose()
+  @IsObject()
+  @IsOptional()
+  lapsNotDelimiters?: Record<string, any>;
+
+  @Expose()
+  @IsObject()
+  @IsOptional()
+  stintByPilots?: StintsByPilots;
+
+  @Expose()
+  @IsObject()
+  @IsOptional()
+  rawData?: Record<string, any>;
+
+  @Expose()
+  @IsObject()
+  @IsOptional()
+  calculatedData?: Record<string, StintAnalysis[]>;
+}

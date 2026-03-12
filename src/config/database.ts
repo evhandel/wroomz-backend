@@ -4,10 +4,8 @@ import path from "path";
 
 dotenv.config();
 
-// Determine if we're in production or development
 const isProd = process.env.NODE_ENV === "production";
 
-// Set the correct paths based on environment
 const entitiesPath = isProd
   ? [path.join(__dirname, "..", "models", "**", "*.js")]
   : ["src/models/**/*.ts"];
@@ -24,12 +22,11 @@ export const AppDataSource = new DataSource({
   password: process.env.DB_PASSWORD || "postgres",
   database: process.env.DB_NAME || "wroomz",
   synchronize: false,
-  logging: true,
+  logging: !isProd,
   entities: entitiesPath,
   subscribers: [],
   migrations: migrationsPath,
   migrationsTableName: "migrations",
 });
 
-// Экспорт по умолчанию для совместимости с TypeORM CLI
 export default AppDataSource;

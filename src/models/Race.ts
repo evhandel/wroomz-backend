@@ -1,23 +1,56 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToOne } from "typeorm"
-import { RaceDetails } from "./RaceDetails"
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from "typeorm";
+import {
+  RaceSettings,
+  RacePenalties,
+  RaceResult,
+  StintAnalysis,
+  StintsByPilots,
+} from "@evhandel/wroomz-types";
 
 @Entity()
 export class Race {
-    @PrimaryGeneratedColumn()
-    id!: number
+  @PrimaryGeneratedColumn()
+  id!: number;
 
-    @Column()
-    name!: string
+  @Column()
+  name!: string;
 
-    @Column({ default: false })
-    isPublished!: boolean
+  @Column({ default: false })
+  isPublished!: boolean;
 
-    @OneToOne(() => RaceDetails, (details: RaceDetails) => details.race)
-    details!: RaceDetails
+  @Column("jsonb", { nullable: true })
+  teamsAndPilots!: any[] | null;
 
-    @CreateDateColumn()
-    createdAt!: Date
+  @Column("jsonb", { nullable: true })
+  settings!: RaceSettings | null;
 
-    @UpdateDateColumn()
-    updatedAt!: Date
-} 
+  @Column("jsonb", { nullable: true })
+  penalties!: RacePenalties | null;
+
+  @Column("jsonb", { nullable: true })
+  results!: RaceResult[] | null;
+
+  @Column("jsonb", { nullable: true })
+  lapsNotDelimiters!: Record<string, any> | null;
+
+  @Column("jsonb", { nullable: true })
+  stintByPilots!: StintsByPilots | null;
+
+  @Column("jsonb", { nullable: true })
+  rawData!: Record<string, any> | null;
+
+  @Column("jsonb", { nullable: true })
+  calculatedData!: Record<string, StintAnalysis[]> | null;
+
+  @CreateDateColumn()
+  createdAt!: Date;
+
+  @UpdateDateColumn()
+  updatedAt!: Date;
+}

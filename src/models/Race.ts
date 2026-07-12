@@ -4,6 +4,9 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  Index,
 } from "typeorm";
 import {
   RaceSettings,
@@ -11,7 +14,9 @@ import {
   RaceResult,
   StintAnalysis,
   StintsByPilots,
+  Organizer,
 } from "@evhandel/wroomz-types";
+import { User } from "./User";
 
 @Entity()
 export class Race {
@@ -20,6 +25,9 @@ export class Race {
 
   @Column()
   name!: string;
+
+  @Column({ type: "varchar", default: "wroomz" })
+  organizer!: Organizer;
 
   @Column({ default: false })
   isPublished!: boolean;
@@ -47,6 +55,14 @@ export class Race {
 
   @Column("jsonb", { nullable: true })
   calculatedData!: Record<string, StintAnalysis[]> | null;
+
+  @Index("idx_race_owner")
+  @Column()
+  ownerId!: number;
+
+  @ManyToOne(() => User, (user) => user.races, { onDelete: "RESTRICT" })
+  @JoinColumn({ name: "ownerId" })
+  owner!: User;
 
   @CreateDateColumn()
   createdAt!: Date;

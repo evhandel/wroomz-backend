@@ -2,23 +2,76 @@ import { Request, Response } from "express";
 import { AppDataSource } from "../config/database";
 import { Race } from "../models/Race";
 import { CreateRaceDto, UpdateRaceDto } from "../dtos/RaceDto";
+import type {
+  RaceResponse,
+  RaceListResponse,
+} from "@evhandel/wroomz-types";
 
 const raceRepository = AppDataSource.getRepository(Race);
+
+function toRaceResponse(race: Race): RaceResponse {
+  return {
+    id: race.id,
+    name: race.name,
+    organizer: race.organizer,
+    isPublished: race.isPublished,
+    teamsAndPilots: race.teamsAndPilots,
+    settings: race.settings,
+    penalties: race.penalties,
+    results: race.results,
+    lapsNotDelimiters: race.lapsNotDelimiters,
+    stintByPilots: race.stintByPilots,
+    rawData: race.rawData,
+    calculatedData: race.calculatedData,
+    ownerId: race.ownerId,
+    teamName: race.owner ? race.owner.teamName : null,
+    logoKey: race.owner ? race.owner.logoKey : null,
+    createdAt: race.createdAt.toISOString(),
+    updatedAt: race.updatedAt.toISOString(),
+  };
+}
+
+function toRaceListItem(race: Race): RaceListResponse {
+  return {
+    id: race.id,
+    name: race.name,
+    organizer: race.organizer,
+    isPublished: race.isPublished,
+    ownerId: race.ownerId,
+    teamName: race.owner ? race.owner.teamName : null,
+    logoKey: race.owner ? race.owner.logoKey : null,
+    createdAt: race.createdAt.toISOString(),
+    updatedAt: race.updatedAt.toISOString(),
+  };
+}
 
 export class RaceController {
   static async getAllRaces(req: Request, res: Response): Promise<void> {
     try {
-      const where = req.user ? {} : { isPublished: true };
+      const qb = raceRepository
+        .createQueryBuilder("race")
+        .leftJoinAndSelect("race.owner", "owner")
+        .select([
+          "race.id",
+          "race.name",
+          "race.organizer",
+          "race.isPublished",
+          "race.ownerId",
+          "race.createdAt",
+          "race.updatedAt",
+          "owner.id",
+          "owner.teamName",
+          "owner.logoKey",
+        ])
+        .orderBy("race.createdAt", "DESC");
 
-      const races = await raceRepository.find({
-        select: ["id", "name", "isPublished", "createdAt", "updatedAt"],
-        where,
-        order: {
-          createdAt: "DESC",
-        },
-      });
+      if (!req.user) {
+        qb.where("race.isPublished = :published", { published: true });
+      }
 
-      res.json(races);
+      const races = await qb.getMany();
+
+      res.json(races.map(toRaceListItem));
     } catch {
       res.status(500).json({ message: "Error fetching races" });
     }
@@ -33,16 +86,17 @@ export class RaceController {
         return;
       }
 
-      const where = req.user ? { id } : { id, isPublished: true };
+      const race = await raceRepository.findOne({
+        where: { id },
+        relations: { owner: true },
+      });
 
-      const race = await raceRepository.findOne({ where });
-
-      if (!race) {
+      if (!race || (!req.user && !race.isPublished)) {
         res.status(404).json({ message: "Race not found" });
         return;
       }
 
-      res.json(race);
+      res.json(toRaceResponse(race));
     } catch {
       res.status(500).json({ message: "Error fetching race" });
     }
@@ -50,9 +104,27 @@ export class RaceController {
 
   static async createRace(req: Request, res: Response): Promise<void> {
     try {
+      if (!req.user) {
+        res.status(401).json({ message: "Authentication required" });
+        return;
+      }
+
       const body = req.body as CreateRaceDto;
+
+      // Organizer enforcement:
+      //  - SUPERADMIN may set organizer freely (defaults to 'wroomz' if absent).
+      //  - TEAM users always get their own organizer regardless of body.
+      //    (TEAM users with organizer=null fall back to 'wroomz'.)
+      let organizer: "wroomz" | "noorracing";
+      if (req.user.role === "SUPERADMIN") {
+        organizer = body.organizer ?? "wroomz";
+      } else {
+        organizer = req.user.organizer ?? "wroomz";
+      }
+
       const race = new Race();
       race.name = body.name;
+      race.organizer = organizer;
       race.isPublished = body.isPublished ?? false;
       race.teamsAndPilots = body.teamsAndPilots ?? null;
       race.settings = body.settings ?? null;
@@ -62,10 +134,21 @@ export class RaceController {
       race.stintByPilots = body.stintByPilots ?? null;
       race.rawData = body.rawData ?? null;
       race.calculatedData = body.calculatedData ?? null;
+      race.ownerId = req.user.id;
 
       const savedRace = await raceRepository.save(race);
 
-      res.status(201).json(savedRace);
+      const fullRace = await raceRepository.findOne({
+        where: { id: savedRace.id },
+        relations: { owner: true },
+      });
+
+      if (!fullRace) {
+        res.status(500).json({ message: "Error creating race" });
+        return;
+      }
+
+      res.status(201).json(toRaceResponse(fullRace));
     } catch (error) {
       console.error("Error creating race:", error);
       res.status(400).json({ message: "Error creating race" });
@@ -89,6 +172,18 @@ export class RaceController {
       }
 
       const body = req.body as UpdateRaceDto;
+
+      // Only SUPERADMIN may change the organizer of an existing race.
+      if (body.organizer !== undefined && body.organizer !== race.organizer) {
+        if (!req.user || req.user.role !== "SUPERADMIN") {
+          res
+            .status(403)
+            .json({ message: "Only SUPERADMIN may change the organizer" });
+          return;
+        }
+        race.organizer = body.organizer;
+      }
+
       if (body.name !== undefined) race.name = body.name;
       if (body.isPublished !== undefined) race.isPublished = body.isPublished;
       if (body.teamsAndPilots !== undefined) race.teamsAndPilots = body.teamsAndPilots;
@@ -100,9 +195,19 @@ export class RaceController {
       if (body.rawData !== undefined) race.rawData = body.rawData;
       if (body.calculatedData !== undefined) race.calculatedData = body.calculatedData;
 
-      const updatedRace = await raceRepository.save(race);
+      await raceRepository.save(race);
 
-      res.json(updatedRace);
+      const fullRace = await raceRepository.findOne({
+        where: { id: race.id },
+        relations: { owner: true },
+      });
+
+      if (!fullRace) {
+        res.status(500).json({ message: "Error updating race" });
+        return;
+      }
+
+      res.json(toRaceResponse(fullRace));
     } catch (error) {
       console.error("Error updating race:", error);
       res.status(400).json({ message: "Error updating race" });

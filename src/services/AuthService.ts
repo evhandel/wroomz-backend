@@ -3,6 +3,7 @@ import { User } from "../models/User";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { JwtUserPayload } from "../types/auth";
+import type { AuthUserResponse } from "@evhandel/wroomz-types";
 
 const userRepository = AppDataSource.getRepository(User);
 if (!process.env.JWT_SECRET) {
@@ -11,41 +12,11 @@ if (!process.env.JWT_SECRET) {
 const JWT_SECRET: string = process.env.JWT_SECRET;
 
 export class AuthService {
-  static async register(userData: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    password: string;
-  }) {
-    const existingUser = await userRepository.findOne({
-      where: { email: userData.email },
-    });
-
-    if (existingUser) {
-      throw new Error("A user with this email already exists");
-    }
-
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(userData.password, salt);
-
-    const user = userRepository.create({
-      ...userData,
-      password: hashedPassword,
-    });
-
-    const savedUser = await userRepository.save(user);
-    const token = this.generateToken(savedUser);
-
-    return {
-      id: savedUser.id,
-      firstName: savedUser.firstName,
-      lastName: savedUser.lastName,
-      email: savedUser.email,
-      token,
-    };
+  static async hashPassword(plain: string): Promise<string> {
+    return bcrypt.hash(plain, 10);
   }
 
-  static async login(email: string, password: string) {
+  static async login(email: string, password: string): Promise<AuthUserResponse> {
     const user = await userRepository.findOne({
       where: { email },
     });
@@ -67,6 +38,10 @@ export class AuthService {
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
+      role: user.role,
+      organizer: user.organizer,
+      teamName: user.teamName,
+      logoKey: user.logoKey,
       token,
     };
   }
@@ -77,6 +52,8 @@ export class AuthService {
       {
         id: user.id,
         email: user.email,
+        role: user.role,
+        organizer: user.organizer,
       },
       JWT_SECRET,
       { expiresIn: "24h" },

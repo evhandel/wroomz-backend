@@ -38,6 +38,13 @@ export const authMiddleware = (
     // Verify the token
     const decoded = AuthService.verifyToken(token);
 
+    if (!decoded.role) {
+      res
+        .status(401)
+        .json({ message: "Token is stale — please log in again" });
+      return;
+    }
+
     // Attach user data to the request object
     req.user = decoded;
 
@@ -68,6 +75,10 @@ export const optionalAuthMiddleware = (
 
     const token = parts[1];
     const decoded = AuthService.verifyToken(token);
+    if (!decoded.role) {
+      // Stale token — silently skip attaching user
+      return next();
+    }
     req.user = decoded;
   } catch {
     // Ignore errors — simply don't set user

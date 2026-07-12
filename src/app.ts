@@ -8,6 +8,7 @@ import { AppDataSource } from "./config/database";
 import authRoutes from "./routes/authRoutes";
 import publicRaceRoutes from "./routes/publicRaceRoutes";
 import privateRaceRoutes from "./routes/privateRaceRoutes";
+import adminRoutes from "./routes/adminRoutes";
 import { authMiddleware } from "./middleware/authMiddleware";
 
 const app = express();
@@ -37,6 +38,7 @@ app.use("/api/public/races", publicRaceRoutes);
 
 // Protected routes (require authentication)
 app.use("/api/races", authMiddleware, privateRaceRoutes);
+app.use("/api/admin", authMiddleware, adminRoutes);
 
 // Error handling middleware
 app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {

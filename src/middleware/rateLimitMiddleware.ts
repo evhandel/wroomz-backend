@@ -10,13 +10,12 @@ export const loginRateLimiter = rateLimit({
   },
 });
 
-export const registerRateLimiter = rateLimit({
+export const adminWriteRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  limit: 30,
   standardHeaders: "draft-7",
   legacyHeaders: false,
   message: {
-    message:
-      "Too many registration attempts. Please try again after 15 minutes.",
+    message: "Too many admin requests. Please try again after 15 minutes.",
   },
 });

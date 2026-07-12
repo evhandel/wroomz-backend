@@ -4,7 +4,10 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from "typeorm";
+import type { UserRole, Organizer } from "@evhandel/wroomz-types";
+import { Race } from "./Race";
 
 @Entity()
 export class User {
@@ -22,6 +25,21 @@ export class User {
 
   @Column()
   password!: string;
+
+  @Column({ default: "TEAM" })
+  role!: UserRole;
+
+  @Column({ type: "varchar", nullable: true })
+  teamName!: string | null;
+
+  @Column({ type: "varchar", nullable: true })
+  logoKey!: string | null;
+
+  @Column({ type: "varchar", nullable: true })
+  organizer!: Organizer | null;
+
+  @OneToMany(() => Race, (race) => race.owner)
+  races!: Race[];
 
   @CreateDateColumn()
   createdAt!: Date;

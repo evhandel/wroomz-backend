@@ -5,6 +5,7 @@ import {
   IsNotEmpty,
   IsObject,
   IsArray,
+  IsIn,
 } from "class-validator";
 import { Expose } from "class-transformer";
 import {
@@ -13,13 +14,21 @@ import {
   RaceResult,
   StintAnalysis,
   StintsByPilots,
+  Organizer,
 } from "@evhandel/wroomz-types";
+
+const ORGANIZER_VALUES: Organizer[] = ["wroomz", "noorracing"];
 
 export class CreateRaceDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
   name!: string;
+
+  @Expose()
+  @IsOptional()
+  @IsIn(ORGANIZER_VALUES)
+  organizer?: Organizer;
 
   @Expose()
   @IsBoolean()
@@ -72,6 +81,11 @@ export class UpdateRaceDto {
   @IsString()
   @IsOptional()
   name?: string;
+
+  @Expose()
+  @IsOptional()
+  @IsIn(ORGANIZER_VALUES)
+  organizer?: Organizer;
 
   @Expose()
   @IsBoolean()
